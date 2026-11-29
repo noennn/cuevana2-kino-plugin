@@ -1,0 +1,39 @@
+{
+  "id": "cuevana2",
+  "name": "Cuevana2",
+  "version": "1.0.0",
+  "apiVersion": 14,
+  "entry": "plugin.js",
+  "description": "Películas y series en español desde cuevana2.lat",
+  "author": "community",
+  "homepage": "https://www.cuevana2.lat",
+  "hosts": [
+    "www.cuevana2.lat",
+    "player.cuevana2.lat",
+    "image.tmdb.org",
+    "voe.sx",
+    "caseyseemavoid.com",
+    "voeunblk.com",
+    "voeunbl0ck.com",
+    "voe-unblock.com",
+    "voeunblock2.com",
+    "filemoon.sx",
+    "bysewihe.com",
+    "doodstream.com",
+    "streamwish.com",
+    "vidhide.com",
+    "streamtape.com",
+    "netu.tv",
+    "vidara.to"
+  ],
+  "capabilities": [
+    "search",
+    "home",
+    "browse",
+    "episodes",
+    "resolve"
+  ],
+  "browser": "pages",
+  "streamHosts": "any",
+  "color": "#00A8E1"
+}
