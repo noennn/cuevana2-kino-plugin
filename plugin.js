@@ -200,6 +200,9 @@ async function voeExtract(embedUrl) {
     try { html = await fetchEmbed(embedUrl); } catch (e) {}
   }
   if (!html) return null;
+  if (/confirme que es humano|verify (?:that )?you are human|are you human/i.test(html)) {
+    throw kino.error("blocked", "human check");
+  }
   const redir = html.match(/window\.location(?:\.href)?\s*=\s*["']([^"']+)["']/i) || html.match(/window\.location\.replace\(\s*["']([^"']+)["']/i);
   if (redir && !/<script[^>]*type="application\/json"/i.test(html)) {
     let target = redir[1];
@@ -276,9 +279,9 @@ function serverList(players) {
 function srvPriority(s) {
   const c = (s.cyberlocker || "").toLowerCase();
   let cp = 8;
-  if (c === "voesx") cp = 0;
-  else if (c === "filemoon") cp = 1;
-  else if (c === "streamwish") cp = 2;
+  if (c === "streamwish") cp = 0;
+  else if (c === "voesx") cp = 1;
+  else if (c === "filemoon") cp = 2;
   else if (c === "vidhide") cp = 3;
   else if (c === "doodstream") cp = 4;
   else if (c === "streamtape") cp = 5;
@@ -335,8 +338,7 @@ export async function resolve(ref) {
       if (stream.subtitles) ret.subtitles = stream.subtitles;
       return ret;
     } catch (e) {
-      if (e.code === "blocked" || e.code === "timeout" || e.code === "unavailable" || e.code === "busy" || e.code === "rate_limited") continue;
-      throw e;
+      continue;
     }
   }
   throw kino.error("unavailable", "no server answered");

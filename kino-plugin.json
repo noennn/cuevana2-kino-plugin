@@ -1,7 +1,7 @@
 {
   "id": "cuevana2",
   "name": "Cuevana2",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 14,
   "entry": "plugin.js",
   "description": "Películas y series en español desde cuevana2.lat",
@@ -19,11 +19,14 @@
     "voeunblock2.com",
     "filemoon.sx",
     "bysewihe.com",
+    "bysejikuar.com",
     "doodstream.com",
-    "streamwish.com",
-    "vidhide.com",
+    "streamwish.to",
+    "hglamioz.com",
+    "vidhidepro.com",
+    "vidhidefast.com",
     "streamtape.com",
-    "netu.tv",
+    "waaw.to",
     "vidara.to"
   ],
   "capabilities": [
