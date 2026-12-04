@@ -208,6 +208,7 @@ async function voeExtract(embedUrl) {
     let target = redir[1];
     if (target.indexOf("//") === 0) target = "https:" + target;
     if (target.indexOf("http") !== 0) target = "https://voe.sx/" + target.replace(/^\/+/, "");
+    embedUrl = target;
     try { html = await fetchEmbed(target); } catch (e) {}
   }
   let raw = null;
@@ -226,8 +227,41 @@ async function voeExtract(embedUrl) {
   return null;
 }
 
+async function vidaraExtract(embedUrl) {
+  const originM = embedUrl.match(/^https?:\/\/[^/]+/i);
+  const filecode = embedUrl.split("?")[0].split("/").filter(Boolean).pop();
+  if (!originM || !filecode) return null;
+  const origin = originM[0];
+  const r = await kino.fetch(origin + "/api/stream", {
+    method: "POST",
+    maxBytes: 2000000,
+    headers: {
+      "User-Agent": UA,
+      "Accept": "application/json",
+      "Accept-Language": "es-MX,es;q=0.9,en-US;q=0.8,en;q=0.7",
+      "Content-Type": "application/json",
+      "Referer": embedUrl,
+    },
+    body: JSON.stringify({ filecode, device: "web", codecs: [] }),
+  });
+  if (!r.ok) throw kino.error("unavailable", "vidara http " + r.status);
+  const data = JSON.parse(r.text());
+  if (!data || !data.streaming_url) return null;
+  return {
+    url: data.streaming_url,
+    headers: {
+      "Referer": origin + "/",
+      "Origin": origin,
+      "User-Agent": UA,
+      "Accept-Language": "es-MX,es;q=0.9,en-US;q=0.8,en;q=0.7",
+    },
+    mime: "application/x-mpegURL",
+  };
+}
+
 async function directExtract(cyberlocker, embed) {
   const c = (cyberlocker || "").toLowerCase();
+  if (c === "vidara" || /(^|\/\/)(www\.)?(vidara\.to|oafsuwb\.com)/i.test(embed)) return await vidaraExtract(embed);
   if (c === "voesx" || /(^|\/\/)(www\.)?voe\./i.test(embed)) return await voeExtract(embed);
   return null;
 }
@@ -279,14 +313,14 @@ function serverList(players) {
 function srvPriority(s) {
   const c = (s.cyberlocker || "").toLowerCase();
   let cp = 8;
-  if (c === "streamwish") cp = 0;
-  else if (c === "voesx") cp = 1;
-  else if (c === "filemoon") cp = 2;
-  else if (c === "vidhide") cp = 3;
-  else if (c === "doodstream") cp = 4;
-  else if (c === "streamtape") cp = 5;
-  else if (c === "netu") cp = 6;
-  else if (c === "vidara") cp = 7;
+  if (c === "vidara") cp = 0;
+  else if (c === "streamwish") cp = 1;
+  else if (c === "voesx") cp = 2;
+  else if (c === "doodstream") cp = 3;
+  else if (c === "filemoon") cp = 4;
+  else if (c === "vidhide") cp = 5;
+  else if (c === "streamtape") cp = 6;
+  else if (c === "netu") cp = 7;
   const lp = s.lang === "latino" ? 0 : s.lang === "spanish" ? 1 : 2;
   return lp * 20 + cp;
 }
