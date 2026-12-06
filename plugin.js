@@ -127,6 +127,8 @@ export async function episodes(ref) {
     poster: posterM ? absPoster(posterM[1]) : undefined,
   };
   const nd = nextData(html);
+  const castNames = castFromData(nd);
+  if (castNames.length) series.overview = "⭐ Actores: " + castNames.join(", ");
   const seasons = nd ? findKey(nd, "seasons") : null;
   const slug = ref.split("/").pop();
   const out = [];
@@ -149,6 +151,38 @@ export async function episodes(ref) {
   }
   out.sort((a, b) => a.season - b.season || a.number - b.number);
   return { series, episodes: out };
+}
+
+function castFromData(nd) {
+  if (!nd) return [];
+  const cast = findKey(nd, "cast");
+  const list = cast && Array.isArray(cast.acting) ? cast.acting : (Array.isArray(cast) ? cast : []);
+  const out = [];
+  for (const c of list) {
+    const name = c && typeof c === "object" ? c.name : c;
+    if (name) out.push(String(name).trim());
+    if (out.length >= 5) break;
+  }
+  return out;
+}
+
+export async function details(ref) {
+  const html = await fetchText(ref, "article");
+  const titleM = html.match(/<h1[^>]*>([^<]+)<\/h1>/) || html.match(/<meta property="og:title" content="([^"]+)"/);
+  const posterM = html.match(/<meta property="og:image" content="([^"]+)"/);
+  const nd = nextData(html);
+  const names = castFromData(nd);
+  const out = {
+    title: titleM ? decodeEntities(titleM[1].trim()) : "",
+    poster: posterM ? absPoster(posterM[1]) : undefined,
+  };
+  if (names.length) out.overview = "⭐ Actores: " + names.join(", ");
+  const genres = nd ? findKey(nd, "genres") : null;
+  if (Array.isArray(genres) && genres.length) {
+    const gs = genres.map((g) => (g && typeof g === "object" ? g.name : g)).filter(Boolean).slice(0, 3);
+    if (gs.length) out.genres = gs;
+  }
+  return out;
 }
 
 // ---- Voe decryption ----
