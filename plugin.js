@@ -57,6 +57,7 @@ function parseCards(html) {
     const item = { id: slug, ref: path, title, kind };
     if (poster) item.poster = poster;
     if (yearM) item.year = yearM[1];
+    item.open = { screen: { route: "title", args: { ref: path } } };
     out.push(item);
   }
   return out;
@@ -186,6 +187,46 @@ export async function details(ref) {
     if (gs.length) out.genres = gs;
   }
   return out;
+}
+
+export async function screen({ route, args } = {}) {
+  const p = (route && route.params) || {};
+  const ref =
+    p.ref ||
+    (p.args && p.args.ref) ||
+    (args && args.ref) ||
+    ((route && route.args && route.args.ref) || "");
+  const html = await fetchText(ref, "article");
+  const titleM = html.match(/<h1[^>]*>([^<]+)<\/h1>/) || html.match(/<meta property="og:title" content="([^"]+)"/);
+  const posterM = html.match(/<meta property="og:image" content="([^"]+)"/);
+  const nd = nextData(html);
+  const names = castFromData(nd);
+  const title = titleM ? decodeEntities(titleM[1].trim()) : ref;
+  const kind = ref.indexOf("/pelicula/") !== -1 ? "movie" : "series";
+  const slug = ref.split("/").filter(Boolean).pop();
+  const children = [{ type: "Text", text: title, style: "h1" }];
+  if (posterM) children.push({ type: "Image", url: absPoster(posterM[1]), width: 200, height: 320, borderRadius: "small" });
+  children.push({
+    type: "Button",
+    label: "▶ Abrir",
+    variant: "primary",
+    onTap: { go: { title: { ref, kind, id: slug, title } } },
+  });
+  if (names.length) {
+    children.push({ type: "Text", text: "⭐ Actores — toca uno para buscar sus títulos:", style: "h3" });
+    for (const name of names) {
+      children.push({
+        type: "Button",
+        label: "⭐ " + name,
+        onTap: { go: { search: { q: name } } },
+      });
+    }
+  }
+  return { type: "SingleChildScrollView", children: [{ type: "Column", padding: 16, gap: 12, children }] };
+}
+
+export async function screenEvent() {
+  return null;
 }
 
 // ---- Voe decryption ----
