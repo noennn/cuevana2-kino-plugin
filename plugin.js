@@ -261,15 +261,25 @@ async function vidaraExtract(embedUrl) {
 
 async function directExtract(cyberlocker, embed) {
   const c = (cyberlocker || "").toLowerCase();
-  if (c === "vidara" || /(^|\/\/)(www\.)?(vidara\.to|oafsuwb\.com)/i.test(embed)) return await vidaraExtract(embed);
+  if (c === "vidara" || /(^|\/\/)(www\.)?(vidara\.to|oafsuwb\.com|vabiou\.com)/i.test(embed)) return await vidaraExtract(embed);
   if (c === "voesx" || /(^|\/\/)(www\.)?voe\./i.test(embed)) return await voeExtract(embed);
   return null;
+}
+
+function mediaScore(item) {
+  const u = ((item && item.url) || "").toLowerCase();
+  if (u.indexOf("master.m3u8") !== -1) return 0;
+  if (u.indexOf(".m3u8") !== -1) return 1;
+  if (u.indexOf("master.txt") !== -1) return 2;
+  if (u.indexOf(".mp4") !== -1) return 3;
+  if (u.indexOf("/stream/") !== -1) return 4;
+  return 5;
 }
 
 function mediaStream(page) {
   const media = (page && page.media) ? page.media : [];
   if (!media.length) throw kino.error("timeout", "no media");
-  const first = media[0];
+  const first = media.slice().sort((a, b) => mediaScore(a) - mediaScore(b))[0];
   const stream = { url: first.url, headers: first.headers || {} };
   if (first.mime) stream.mime = first.mime;
   if (page.subtitles && page.subtitles.length) {

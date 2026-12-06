@@ -1,7 +1,7 @@
 {
   "id": "cuevana2",
   "name": "Cuevana2",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "apiVersion": 14,
   "entry": "plugin.js",
   "description": "Películas y series en español desde cuevana2.lat",
@@ -27,6 +27,8 @@
     "loritrainingstate.com",
     "playmogo.com",
     "oafsuwb.com",
+    "vabiou.com",
+    "hgplaycdn.com",
     "vidhidepro.com",
     "vidhidefast.com",
     "streamtape.com",
