@@ -131,8 +131,7 @@ export async function episodes(ref) {
   const castNames = castFromData(nd);
   if (castNames.length) {
     series.overview = "⭐ Actores: " + castNames.join(", ");
-    series.title += " ⭐ " + castNames[0];
-  }
+      }
   const seasons = nd ? findKey(nd, "seasons") : null;
   const slug = ref.split("/").pop();
   const out = [];
@@ -177,7 +176,7 @@ export async function details(ref) {
   const nd = nextData(html);
   const names = castFromData(nd);
   const out = {
-    title: (titleM ? decodeEntities(titleM[1].trim()) : "") + (names.length ? " ⭐ " + names[0] : ""),
+    title: titleM ? decodeEntities(titleM[1].trim()) : "",
     poster: posterM ? absPoster(posterM[1]) : undefined,
   };
   if (names.length) out.overview = "⭐ Actores: " + names.join(", ");
